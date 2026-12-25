@@ -1,0 +1,49 @@
+# JRIDI OS — a self-hosted, browser-streamed Ubuntu desktop (KasmVNC)
+# plus a computer-use MCP server, so an AI client you control can see
+# and drive the desktop.
+#
+# SECURITY: the MCP server can run arbitrary shell commands inside the
+# desktop. Treat the MCP token like a root password for this container.
+# Ports bind to BIND_ADDRESS (default: loopback only). To reach the
+# desktop from other devices, set BIND_ADDRESS to your private mesh /
+# VPN interface address — never expose these ports to the public
+# internet. See SECURITY.md before deploying.
+services:
+  desktop:
+    container_name: jridi-os-desktop
+    build: .
+    image: jridi-os:local
+    restart: unless-stopped
+    shm_size: "1gb"
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+      - CUSTOM_USER=${DESKTOP_USER:-desktop}
+      - PASSWORD=${DESKTOP_PASSWORD:?set DESKTOP_PASSWORD in .env}
+      - MCP_TOKEN=${MCP_TOKEN:?set MCP_TOKEN in .env}
+      - MCP_PORT=${MCP_PORT:-8788}
+      - TITLE=${DESKTOP_TITLE:-JRIDI OS}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${DESKTOP_HTTP_PORT:-3000}:3000"
+      - "${BIND_ADDRESS:-127.0.0.1}:${DESKTOP_HTTPS_PORT:-3001}:3001"
+      - "${BIND_ADDRESS:-127.0.0.1}:${MCP_PORT:-8788}:${MCP_PORT:-8788}"
+    volumes:
+      # Persistent home: files, sign-ins, browser tabs. This volume is
+      # sensitive — anyone with the desktop password or MCP token can
+      # read everything in it.
+      - config:/config
+      # Optional host folder shared into the desktop, read-write.
+      # Point HOST_WORKSPACE_DIR at a dedicated folder, never your
+      # whole home directory. Remove this line to share nothing.
+      - ${HOST_WORKSPACE_DIR:-./workspace}:/mnt/workspace
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  config:
+    name: jridi-os.desktop.config

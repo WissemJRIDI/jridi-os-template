@@ -1,0 +1,9 @@
+#!/usr/bin/with-contenv bash
+# Wait for the KasmVNC display, then start the computer-use MCP server.
+for i in $(seq 1 30); do
+  [ -S /tmp/.X11-unix/X1 ] && break
+  sleep 1
+done
+export DISPLAY=:1
+export HOME=/config
+exec s6-setuidgid abc /usr/local/bin/bun run /opt/jridi-os-mcp/server.ts

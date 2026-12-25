@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-and-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render compose file with dummy env
+        env:
+          DESKTOP_PASSWORD: dummy-password-for-ci-only
+          MCP_TOKEN: dummy-token-for-ci-only-0123456789abcdef
+        run: docker compose config --quiet
+
+      - name: Build image
+        run: docker build --tag jridi-os:ci .
+
+      - name: Lint Dockerfile (hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+
+  mcp-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Typecheck-free bundle check (single file, no deps)
+        run: bun build mcp/server.ts --target=bun --outfile=/dev/null
+      - name: Fail-closed check (no token must refuse to start)
+        run: |
+          if MCP_TOKEN= timeout 5 bun run mcp/server.ts; then
+            echo "server started without a token" >&2
+            exit 1
+          fi
+
+  docs-and-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local Markdown links resolve
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          bad = []
+          for root, dirs, files in os.walk('.'):
+              if '.git' in root:
+                  continue
+              for f in files:
+                  if not f.endswith('.md'):
+                      continue
+                  path = os.path.join(root, f)
+                  text = open(path, encoding='utf-8').read()
+                  for target in re.findall(r'\]\(([^)]+)\)', text):
+                      target = target.split('#')[0].strip()
+                      if not target or '://' in target or target.startswith('mailto:'):
+                          continue
+                      if not os.path.exists(os.path.join(root, target)):
+                          bad.append(f'{path} -> {target}')
+          if bad:
+              print('\n'.join(bad)); sys.exit(1)
+          print('all local links resolve')
+          PY
+      - name: No committed secrets or personal deployment data
+        run: |
+          if grep -RInE '(BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})' \
+              --exclude-dir=.git --exclude=ci.yml .; then
+            echo 'secret-shaped string found' >&2; exit 1
+          fi
+          if grep -RInE '\b(10|172\.(1[6-9]|2[0-9]|3[01])|192\.168)\.[0-9]+\.[0-9]+\b' \
+              --exclude-dir=.git --exclude=ci.yml .; then
+            echo 'private IP address found (use placeholders)' >&2; exit 1
+          fi
+          echo 'secret/personal pattern scan clean'

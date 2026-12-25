@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste a real MCP token, desktop password, mesh IP, or
+        host path. Redact them; placeholders are enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant `docker compose logs` output, secrets redacted.
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Host OS, Docker/Compose versions, bind mode (loopback or mesh - not the address).
