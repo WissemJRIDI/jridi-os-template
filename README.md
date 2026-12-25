@@ -12,10 +12,18 @@ desktop plus a computer-use MCP server your AI client can drive.
 [Reference](docs/reference.md) · [Security](SECURITY.md) ·
 [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/WissemJRIDI/jridi-os-template/issues/new/choose)
 
-![Animated illustration of an AI agent driving the JRIDI OS desktop: screenshot, mouse, click, type, shell](docs/assets/demo.gif)
+![Real screen capture: building the MCP server, fail-closed start, initialize, tools/list, run_shell, screenshot, mouse click and typing via xdotool, 401 without a token](docs/assets/demo.gif)
 
-*Illustration of the agent loop (seeded dummy task, not a screen
-recording). The real desktop is Ubuntu/XFCE streamed via KasmVNC.*
+*Real capture, not an illustration: `bun build`, the fail-closed start
+without a token, then a live JSON-RPC session against the MCP server on
+a headless Xvfb desktop with a dummy token — including the actual frame
+returned by the `screenshot` tool and a button clicked / text typed via
+`left_click` + `type_text`. MP4 with captions:
+[docs/assets/demo.mp4](docs/assets/demo.mp4) +
+[demo.srt](docs/assets/demo.srt); re-record with
+[`scripts/record_real_demo.py`](scripts/record_real_demo.py). The
+deployed desktop is Ubuntu/XFCE streamed via KasmVNC; the capture uses
+Xvfb with the same server and scrot/xdotool tooling.*
 
 > [!CAUTION]
 > **Read [SECURITY.md](SECURITY.md) before deploying.** The MCP server

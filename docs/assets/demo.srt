@@ -1,0 +1,43 @@
+1
+00:00:01,339 --> 00:00:04,992
+Real capture — building and driving the JRIDI OS MCP server on a headless Xvfb desktop (dummy token)
+
+2
+00:00:04,992 --> 00:00:06,291
+Fail-closed: without a long MCP_TOKEN the server refuses to start
+
+3
+00:00:06,291 --> 00:00:10,681
+Start it with a dummy demo token (never do this with a real one on camera)
+
+4
+00:00:10,681 --> 00:00:12,663
+MCP initialize handshake — real JSON-RPC over HTTP
+
+5
+00:00:12,663 --> 00:00:14,953
+tools/list — the seven computer-use tools
+
+6
+00:00:14,953 --> 00:00:16,509
+tools/call run_shell — a real shell inside the desktop session
+
+7
+00:00:16,509 --> 00:00:19,743
+tools/call screenshot — capturing this very desktop via scrot
+
+8
+00:00:19,743 --> 00:00:21,977
+That image is the screenshot the tool just returned — now mouse + keyboard
+
+9
+00:00:21,977 --> 00:00:28,491
+left_click on the button, then click the text field and type into it
+
+10
+00:00:28,491 --> 00:00:31,295
+No token, no access: unauthenticated requests get 401
+
+11
+00:00:31,295 --> 00:00:33,099
+JRIDI OS — self-hosted agentic desktop + computer-use MCP. Loopback / private mesh only.

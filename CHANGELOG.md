@@ -8,7 +8,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- README funnel with demo illustration, Mermaid architecture,
+- Real-capture demo (GIF + captioned MP4 + .srt in `docs/assets/`,
+  recorder in `scripts/record_real_demo.py`) replacing the earlier
+  illustration: live MCP session on a headless Xvfb desktop.
+- README funnel with demo, Mermaid architecture,
   threat-model summary, limitations and status tables.
 - Docs: getting started, architecture, reference (tools/env/ports).
 - Health files: issue forms, PR template, dependabot, SUPPORT,
