@@ -3,9 +3,14 @@ FROM lscr.io/linuxserver/webtop:ubuntu-xfce
 LABEL org.opencontainers.image.title="JRIDI OS" \
       org.opencontainers.image.description="Browser-streamed Ubuntu desktop with a computer-use MCP server"
 
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 # Computer-use tooling + Bun runtime for the MCP server.
 # NOTE: Bun is installed via its official install script; pin a Bun
 # version here if your threat model requires reproducible builds.
+# apt versions are deliberately unpinned: the base image tag floats,
+# so pinned versions would break whenever Ubuntu archives rotate.
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
       xdotool scrot curl unzip ca-certificates \
     && curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash \
